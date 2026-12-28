@@ -2,12 +2,11 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from frontend.st_utils import get_backend_api_client, initialize_st_page
+from frontend.st_utils import backend_fragment, get_backend_api_client, initialize_st_page
 
 initialize_st_page(title="Portfolio", icon="💰")
 
 # Page content
-client = get_backend_api_client()
 NUM_COLUMNS = 4
 
 
@@ -108,7 +107,7 @@ def get_portfolio_filters():
     """Get portfolio filters that are shared between fragments"""
     # Get available accounts
     try:
-        accounts_list = client.accounts.list_accounts()
+        accounts_list = get_backend_api_client().accounts.list_accounts()
     except Exception as e:
         st.error(f"Failed to fetch accounts: {e}")
         return None, None, None
@@ -125,7 +124,7 @@ def get_portfolio_filters():
     
     # Get portfolio state for available exchanges and tokens
     try:
-        portfolio_state = client.portfolio.get_state(account_names=selected_accounts)
+        portfolio_state = get_backend_api_client().portfolio.get_state(account_names=selected_accounts)
     except Exception as e:
         st.error(f"Failed to fetch portfolio state: {e}")
         return None, None, None
@@ -167,14 +166,15 @@ if not selected_accounts:
 
 
 @st.fragment
+@backend_fragment
 def portfolio_overview():
     """Fragment for portfolio overview and metrics"""
     st.markdown("---")
     
     # Get portfolio state and summary
     try:
-        portfolio_state = client.portfolio.get_state(account_names=selected_accounts)
-        portfolio_summary = client.portfolio.get_portfolio_summary()
+        portfolio_state = get_backend_api_client().portfolio.get_state(account_names=selected_accounts)
+        portfolio_summary = get_backend_api_client().portfolio.get_portfolio_summary()
     except Exception as e:
         st.error(f"Failed to fetch portfolio data: {e}")
         return
@@ -233,7 +233,7 @@ def portfolio_overview():
         
         fig.update_traces(textinfo='label+percent entry')
         fig.update_layout(margin=dict(t=50, l=0, r=0, b=0), height=600)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     with c2:
         # Token distribution
@@ -245,17 +245,18 @@ def portfolio_overview():
                      color='value',
                      color_continuous_scale='Blues')
         fig.update_layout(xaxis_title='Token', yaxis_title='Value (USD)', height=600)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     
     # Portfolio details table
     st.subheader("Portfolio Details")
     st.dataframe(
         portfolio_df[['account', 'exchange', 'token', 'units', 'price', 'value', 'available_units']], 
-        use_container_width=True
+        width="stretch"
     )
 
 
 @st.fragment
+@backend_fragment
 def portfolio_history():
     """Fragment for portfolio history and charts"""
     st.markdown("---")
@@ -273,12 +274,12 @@ def portfolio_history():
     
     # Get portfolio history
     try:
-        from datetime import datetime, timezone, timedelta
-        
+        from datetime import datetime, timedelta, timezone
+
         # Calculate start time for filtering
         start_time = datetime.now(timezone.utc) - timedelta(days=days_back)
         
-        response = client.portfolio.get_history(
+        response = get_backend_api_client().portfolio.get_history(
             selected_accounts,  # account_names
             None,              # connector_names
             limit,             # limit
@@ -324,7 +325,7 @@ def portfolio_history():
                   title='Portfolio Value Evolution by Account',
                   color_discrete_sequence=px.colors.qualitative.Set3)
     fig.update_layout(xaxis_title='Time', yaxis_title='Value (USD)', height=400)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Portfolio evolution by token (area chart)  
     st.subheader("Portfolio Evolution by Token")
@@ -339,7 +340,7 @@ def portfolio_history():
                   title='Portfolio Value Evolution by Token (Top 10)',
                   color_discrete_sequence=px.colors.qualitative.Vivid)
     fig.update_layout(xaxis_title='Time', yaxis_title='Value (USD)', height=400)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Portfolio evolution by exchange (area chart)
     st.subheader("Portfolio Evolution by Exchange")
@@ -350,7 +351,7 @@ def portfolio_history():
                   title='Portfolio Value Evolution by Exchange',
                   color_discrete_sequence=px.colors.qualitative.Pastel)
     fig.update_layout(xaxis_title='Time', yaxis_title='Value (USD)', height=400)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     
     # Portfolio evolution table - total values
     st.subheader("Portfolio Total Value Over Time")
@@ -360,7 +361,7 @@ def portfolio_history():
     evolution_table['timestamp'] = evolution_table['timestamp'].dt.strftime('%Y-%m-%d %H:%M:%S')
     evolution_table['value'] = evolution_table['value'].round(2)
     evolution_table = evolution_table.rename(columns={'timestamp': 'Time', 'value': 'Total Value (USD)'})
-    st.dataframe(evolution_table, use_container_width=True)
+    st.dataframe(evolution_table, width="stretch")
 
 
 # Main portfolio page

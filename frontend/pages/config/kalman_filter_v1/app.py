@@ -2,11 +2,11 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 import yaml
+from backend.services.backend_api_client import BackendAPIClient
 from hummingbot.connector.connector_base import OrderType
 from plotly.subplots import make_subplots
 from pykalman import KalmanFilter
 
-from backend.services.backend_api_client import BackendAPIClient
 from CONFIG import BACKEND_API_HOST, BACKEND_API_PORT
 from frontend.st_utils import get_backend_api_client, initialize_st_page
 
@@ -176,7 +176,7 @@ fig.update_yaxes(
 )
 
 # Use Streamlit's functionality to display the plot
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 c1, c2, c3 = st.columns([2, 2, 1])
 

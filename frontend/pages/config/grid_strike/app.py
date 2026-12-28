@@ -7,7 +7,7 @@ from frontend.components.config_loader import get_default_config_loader
 from frontend.components.save_config import render_save_config
 from frontend.pages.config.grid_strike.user_inputs import user_inputs
 from frontend.pages.config.utils import get_candles
-from frontend.st_utils import get_backend_api_client, initialize_st_page
+from frontend.st_utils import get_backend_api_client, initialize_st_page, interface_text
 from frontend.visualization import theme
 from frontend.visualization.candles import get_candlestick_trace
 from frontend.visualization.utils import add_traces_to_fig
@@ -51,16 +51,46 @@ def get_grid_trace(start_price, end_price, limit_price):
     return traces
 
 
+def prepare_config_for_save(config):
+    """Prepare config for JSON serialization."""
+    prepared_config = config.copy()
+
+    # Convert position mode enum to value
+    prepared_config["position_mode"] = prepared_config["position_mode"].value
+
+    # Convert side to value
+    prepared_config["side"] = prepared_config["side"].value
+
+    # Convert triple barrier order types to values
+    if "triple_barrier_config" in prepared_config and prepared_config["triple_barrier_config"]:
+        for key in ["open_order_type", "stop_loss_order_type", "take_profit_order_type", "time_limit_order_type"]:
+            if key in prepared_config["triple_barrier_config"] and prepared_config["triple_barrier_config"][key] is not None:
+                prepared_config["triple_barrier_config"][key] = prepared_config["triple_barrier_config"][key].value
+
+    # Remove chart-specific fields
+    del prepared_config["candles_connector"]
+    del prepared_config["interval"]
+    del prepared_config["days_to_visualize"]
+
+    return prepared_config
+
+
 # Initialize the Streamlit page
 initialize_st_page(title="Grid Strike Grid Component", icon="📊", initial_sidebar_state="expanded")
-backend_api_client = get_backend_api_client()
+backend_api_client = get_backend_api_client(optional=True)
 
-get_default_config_loader("grid_strike")
+get_default_config_loader("grid_strike", backend_api_client)
 # User inputs
-inputs = user_inputs()
+if backend_api_client is None:
+    st.info(interface_text("The initial prices are examples. Check them before using this configuration.", "Os preços iniciais são exemplos. Confira os valores antes de usar esta configuração."))
+inputs = user_inputs(offline=backend_api_client is None)
 st.session_state["default_config"].update(inputs)
 
 # Load candle data
+if backend_api_client is None:
+    render_save_config(st.session_state["default_config"]["id"], prepare_config_for_save(st.session_state["default_config"]), None)
+    st.stop()
+
 candles = get_candles(
     connector_name=inputs["connector_name"],
     trading_pair=inputs["trading_pair"],
@@ -128,34 +158,10 @@ fig.update_layout(
 )
 
 # Use Streamlit's functionality to display the plot
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 
 # Add after user inputs and before saving
-def prepare_config_for_save(config):
-    """Prepare config for JSON serialization."""
-    prepared_config = config.copy()
-    
-    # Convert position mode enum to value
-    prepared_config["position_mode"] = prepared_config["position_mode"].value
-    
-    # Convert side to value
-    prepared_config["side"] = prepared_config["side"].value
-    
-    # Convert triple barrier order types to values
-    if "triple_barrier_config" in prepared_config and prepared_config["triple_barrier_config"]:
-        for key in ["open_order_type", "stop_loss_order_type", "take_profit_order_type", "time_limit_order_type"]:
-            if key in prepared_config["triple_barrier_config"] and prepared_config["triple_barrier_config"][key] is not None:
-                prepared_config["triple_barrier_config"][key] = prepared_config["triple_barrier_config"][key].value
-    
-    # Remove chart-specific fields
-    del prepared_config["candles_connector"]
-    del prepared_config["interval"]
-    del prepared_config["days_to_visualize"]
-    
-    return prepared_config
-
-
 # Render save config component
 render_save_config(st.session_state["default_config"]["id"],
-                   prepare_config_for_save(st.session_state["default_config"])) 
+                   prepare_config_for_save(st.session_state["default_config"]), backend_api_client)

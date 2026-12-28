@@ -1,15 +1,15 @@
 import copy
-import streamlit as st
+
 import nest_asyncio
+import streamlit as st
 
 from frontend.st_utils import get_backend_api_client
 from frontend.utils import generate_random_name
 
 nest_asyncio.apply()
-backend_api_client = get_backend_api_client()
 
 
-def get_default_config_loader(controller_name: str):
+def get_default_config_loader(controller_name: str, backend_api_client):
     """
     Load default configuration for a controller with proper session state isolation.
     Uses controller-specific session state keys to prevent cross-contamination.
@@ -19,7 +19,7 @@ def get_default_config_loader(controller_name: str):
     loader_key = f"config_loader_initialized_{controller_name}"
     
     try:
-        all_configs = backend_api_client.controllers.list_controller_configs()
+        all_configs = backend_api_client.controllers.list_controller_configs() if backend_api_client else []
     except Exception as e:
         st.error(f"Failed to fetch controller configs: {e}")
         all_configs = []
@@ -41,6 +41,10 @@ def get_default_config_loader(controller_name: str):
     if config_key not in st.session_state:
         st.session_state[config_key] = copy.deepcopy(default_dict)
     
+    if backend_api_client is None:
+        st.session_state["default_config"] = copy.deepcopy(st.session_state[config_key])
+        return
+
     with st.expander("Configurations", expanded=True):
         c1, c2 = st.columns(2)
         with c1:
@@ -98,7 +102,8 @@ def get_controller_config(controller_name: str) -> dict:
         # Initialize with basic config if not found
         existing_configs = []
         try:
-            all_configs = backend_api_client.controllers.list_controller_configs()
+            backend_api_client = get_backend_api_client(optional=True)
+            all_configs = backend_api_client.controllers.list_controller_configs() if backend_api_client else []
             for config in all_configs:
                 config_name = config.get("id")
                 if config_name:

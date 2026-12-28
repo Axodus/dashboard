@@ -22,7 +22,7 @@ def get_price_range_defaults(connector_name: str, trading_pair: str, interval: s
         return 40000.0, 42000.0, 44000.0  # Fallback defaults
 
 
-def user_inputs():
+def user_inputs(offline=False):
     # Split the page into two columns for the expanders
     left_col, right_col = st.columns(2)
     with left_col:
@@ -57,7 +57,7 @@ def user_inputs():
             # Grid price parameters
             with c1:
                 # Get default price ranges based on current market data
-                min_price, current_price, max_price = get_price_range_defaults(
+                min_price, current_price, max_price = (40000.0, 42000.0, 44000.0) if offline else get_price_range_defaults(
                     connector_name,
                     trading_pair,
                     "1h",  # Default interval for price range calculation

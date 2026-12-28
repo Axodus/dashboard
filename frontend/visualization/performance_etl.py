@@ -1,7 +1,6 @@
 import json
 
 import streamlit as st
-
 from backend.services.backend_api_client import BackendAPIClient
 
 
@@ -20,7 +19,7 @@ def display_etl_section(backend_api: BackendAPIClient):
             st.warning(
                 "Oops, it looks like there are no databases here. If you uploaded a file and it's not showing up, "
                 "you can check the status report.")
-            st.dataframe([db["status"] for db in dbs_dict], use_container_width=True)
+            st.dataframe([db["status"] for db in dbs_dict], width="stretch")
         else:
             st.markdown("#### Select Databases to Merge")
             selected_dbs = st.multiselect("Choose the databases you want to merge", healthy_dbs,

@@ -21,11 +21,11 @@ from frontend.visualization.utils import add_traces_to_fig
 
 # Initialize the Streamlit page
 initialize_st_page(title="PMM Dynamic", icon="👩‍🏫")
-backend_api_client = get_backend_api_client()
+backend_api_client = get_backend_api_client(optional=True)
 
 # Page content
 st.text("This tool will let you create a config for PMM Dynamic, backtest and upload it to the Backend API.")
-get_default_config_loader("pmm_dynamic")
+get_default_config_loader("pmm_dynamic", backend_api_client)
 # Get user inputs
 inputs = user_inputs()
 st.write("### Visualizing MACD and NATR indicators for PMM Dynamic")
@@ -33,6 +33,11 @@ st.text("The MACD is used to shift the mid price and the NATR to make the spread
         "In the order distributions graph, we are going to see the values of the orders affected by the average NATR")
 days_to_visualize = st.number_input("Days to Visualize", min_value=1, max_value=365, value=7)
 # Load candle data
+if backend_api_client is None:
+    st.session_state["default_config"].update(inputs)
+    render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"], None)
+    st.stop()
+
 candles = get_candles(connector_name=inputs["candles_connector"], trading_pair=inputs["candles_trading_pair"],
                       interval=inputs["interval"], days=days_to_visualize)
 with st.expander("Visualizing PMM Dynamic Indicators", expanded=True):
@@ -55,7 +60,7 @@ with st.expander("Visualizing PMM Dynamic Indicators", expanded=True):
     fig.update_layout(**theme.get_default_layout(height=1000))
     fig.update_yaxes(tickformat=".2%", row=3, col=1)
     fig.update_yaxes(tickformat=".2%", row=4, col=1)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 st.write("### Executors Distribution")
 st.write("The order distributions are affected by the average NATR. This means that if the first order has a spread of "
@@ -74,7 +79,7 @@ with st.expander("Executor Distribution:", expanded=True):
     st.write(f"Average NATR: {natr_avarage:.2%}")
     fig = create_executors_distribution_traces(buy_spreads, sell_spreads, inputs["buy_amounts_pct"],
                                                inputs["sell_amounts_pct"], inputs["total_amount_quote"])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 bt_results = backtesting_section(inputs, backend_api_client)
 if bt_results:
@@ -85,10 +90,10 @@ if bt_results:
     c1, c2 = st.columns([0.9, 0.1])
     with c1:
         render_backtesting_metrics(bt_results["results"])
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with c2:
         render_accuracy_metrics(bt_results["results"])
         st.write("---")
         render_close_types(bt_results["results"])
 st.write("---")
-render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"])
+render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"], backend_api_client)

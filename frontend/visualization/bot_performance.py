@@ -3,10 +3,10 @@ from typing import Any, Dict, List
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from hummingbot.core.data_type.common import TradeType
-
 from backend.services.backend_api_client import BackendAPIClient
 from backend.utils.performance_data_source import PerformanceDataSource
+from hummingbot.core.data_type.common import TradeType
+
 from frontend.st_utils import download_csv_button, get_backend_api_client
 from frontend.visualization.backtesting import create_backtesting_figure
 from frontend.visualization.backtesting_metrics import render_accuracy_metrics, render_backtesting_metrics
@@ -63,7 +63,7 @@ def display_performance_summary_table(executors, executors_with_orders: pd.DataF
                         "controller_id", "controller_type", "total_executors", "duration"]
 
         st.dataframe(grouped_executors[cols_to_show],
-                     use_container_width=True,
+                     width="stretch",
                      hide_index=True,
                      column_config={
                          "exchange": st.column_config.TextColumn("Exchange"),
@@ -103,7 +103,7 @@ def display_global_results(data_source: PerformanceDataSource):
 
     executors_df = data_source.get_executors_df(executors_filter=selected_controllers_filter,
                                                 apply_executor_data_types=True)
-    st.plotly_chart(create_combined_subplots(executors_df), use_container_width=True)
+    st.plotly_chart(create_combined_subplots(executors_df), width="stretch")
 
 
 @st.cache_data(show_spinner=False)
@@ -138,7 +138,7 @@ def display_side_analysis(data_source: PerformanceDataSource,
         fig = go.Figure(data=[go.Pie(labels=list(results["close_types"].keys()),
                                      values=list(results["close_types"].values()), hole=.3)])
         fig.update_layout(title="Close Types")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         executors_df = data_source.get_executors_df(executors_filter=side_filter,
                                                     apply_executor_data_types=True)
@@ -260,7 +260,7 @@ def performance_section(results: dict, fig=None, title: str = "Backtesting Metri
     render_backtesting_metrics(results, title="Controller Performance")
     col1, col2 = st.columns([6, 1])
     with col1:
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with col2:
         render_accuracy_metrics(results)
 

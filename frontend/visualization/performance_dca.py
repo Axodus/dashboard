@@ -2,10 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from frontend.st_utils import get_backend_api_client
 from frontend.visualization.dca_builder import create_dca_graph
-
-backend_api = get_backend_api_client()
 
 
 def display_dca_tab(config_type, config):
@@ -14,7 +11,7 @@ def display_dca_tab(config_type, config):
     else:
         dca_inputs, dca_amount = get_dca_inputs(config)
         fig = create_dca_graph(dca_inputs, dca_amount)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
 
 def get_dca_inputs(config: dict):
@@ -43,7 +40,7 @@ def display_dca_performance(executors: pd.DataFrame):
         level_id_pie_chart_fig.add_trace(go.Pie(labels=executors["level_id"],
                                                 values=executors["id"],
                                                 hole=0.4))
-        st.plotly_chart(level_id_pie_chart_fig, use_container_width=True)
+        st.plotly_chart(level_id_pie_chart_fig, width="stretch")
     with col2:
         intra_level_id_data = executors.groupby(['exit_level', 'close_type']).size().reset_index(name='count')
         fig = go.Figure()
@@ -51,7 +48,7 @@ def display_dca_performance(executors: pd.DataFrame):
                              values=intra_level_id_data.loc[intra_level_id_data["exit_level"] != 0, 'count'],
                              hole=0.4))
         fig.update_layout(title='Count of Close Types by Exit Level')
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     # Intra level Analysis
     with col3:
@@ -88,7 +85,7 @@ def display_dca_performance(executors: pd.DataFrame):
             barmode='group'
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     # Apply custom sorting function to create a new column 'sorting_order'
     level_id_data[['type', 'number']] = level_id_data['level_id'].str.split('_', expand=True)
@@ -101,7 +98,7 @@ def display_dca_performance(executors: pd.DataFrame):
     level_id_pie_chart_traces = go.Bar(x=level_id_data["level_id"], y=level_id_data["id"])
     fig.add_trace(level_id_pie_chart_traces)
     fig.update_layout(title="Level ID Distribution")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 
 def custom_sort(row):

@@ -55,7 +55,7 @@ scatter = px.scatter(
         'mcap': 'Market Cap (USD)'
     })
 
-st.plotly_chart(scatter, use_container_width=True)
+st.plotly_chart(scatter, width="stretch")
 
 st.write("---")
 st.write("### SunBurst 🌞")
@@ -73,4 +73,4 @@ sunburst = px.sunburst(
     title="SunBurst",
     template="plotly_dark", )
 
-st.plotly_chart(sunburst, use_container_width=True)
+st.plotly_chart(sunburst, width="stretch")

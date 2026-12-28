@@ -1,5 +1,6 @@
 import inspect
 import os.path
+from functools import wraps
 from pathlib import Path
 from typing import Optional, Union
 
@@ -66,8 +67,17 @@ def style_metric_cards():
     pass
 
 
-def get_backend_api_client():
-    import atexit
+def private_dev():
+    return st.get_option("server.address") == "127.0.0.1" and (
+        not AUTH_SYSTEM_ENABLED or st.session_state.get("authentication_status") is True
+    )
+
+
+def interface_text(english, portuguese):
+    return portuguese if private_dev() else english
+
+
+def get_backend_api_client(*, optional=False):
 
     from hummingbot_api_client import SyncHummingbotAPIClient
 
@@ -88,37 +98,51 @@ def get_backend_api_client():
                 username=BACKEND_API_USERNAME,
                 password=BACKEND_API_PASSWORD
             )
-            # Initialize the client using context manager
             client.__enter__()
-
-            # Register cleanup function to properly exit the context manager
-            def cleanup_client():
-                try:
-                    if 'backend_api_client' in st.session_state and st.session_state.backend_api_client is not None:
-                        st.session_state.backend_api_client.__exit__(None, None, None)
-                        st.session_state.backend_api_client = None
-                except Exception:
-                    pass  # Ignore cleanup errors
-
-            # Register cleanup with atexit and session state
-            atexit.register(cleanup_client)
-            if 'cleanup_registered' not in st.session_state:
-                st.session_state.cleanup_registered = True
-                # Also register cleanup for session state changes
-                st.session_state.backend_api_client_cleanup = cleanup_client
-
-            # Check Docker after initialization
-            if not client.docker.is_running():
-                st.error("Docker is not running. Please make sure Docker is running.")
-                cleanup_client()  # Clean up before stopping
-                st.stop()
-
+            try:
+                if not client.docker.is_running():
+                    raise ConnectionError("Docker unavailable")
+            except BaseException:
+                client.__exit__(None, None, None)
+                raise
             st.session_state.backend_api_client = client
-        except Exception as e:
-            st.error(f"Failed to initialize API client: {str(e)}")
+        except Exception as exc:
+            dev = private_dev()
+            if getattr(exc, "status", None) == 401:
+                st.warning("A API Hummingbot recusou a autenticação do painel." if dev else
+                           "The Hummingbot API rejected the dashboard credentials.")
+            else:
+                st.warning(f"API Hummingbot indisponível em {base_url}." if dev else
+                           "The Hummingbot API is unavailable.")
+            if optional:
+                return None
+            st.info("Esta página requer a API Hummingbot e Docker." if dev else
+                    "This page requires the Hummingbot API and Docker.")
+            if st.button("Tentar novamente" if dev else "Try again"):
+                st.rerun()
             st.stop()
 
     return st.session_state.backend_api_client
+
+
+def close_backend_api_client():
+    client = st.session_state.pop("backend_api_client", None)
+    if client is not None:
+        client.__exit__(None, None, None)
+
+
+def backend_fragment(func):
+    """A fragment can rerun independently of the main page's cleanup."""
+    @wraps(func)
+    def run(*args, **kwargs):
+        owns_client = st.session_state.get("backend_api_client") is None
+        try:
+            return func(*args, **kwargs)
+        finally:
+            if owns_client:
+                close_backend_api_client()
+
+    return run
 
 
 def auth_system():
@@ -126,7 +150,7 @@ def auth_system():
         return {
             "Main": main_page(),
             **private_pages(),
-            **public_pages(),
+            **public_pages(include_research=private_dev()),
         }
     else:
         with open('credentials.yml') as file:
@@ -156,5 +180,5 @@ def auth_system():
             return {
                 "Main": main_page(),
                 **private_pages(),
-                **public_pages(),
+                **public_pages(include_research=private_dev()),
             }

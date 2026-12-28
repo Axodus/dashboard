@@ -13,17 +13,17 @@ from frontend.visualization.executors_distribution import create_executors_distr
 
 # Initialize the Streamlit page
 initialize_st_page(title="D-Man Maker V2", icon="🧙‍♂️")
-backend_api_client = get_backend_api_client()
+backend_api_client = get_backend_api_client(optional=True)
 
 # Page content
 st.text("This tool will let you create a config for D-Man Maker V2 and upload it to the BackendAPI.")
-get_default_config_loader("dman_maker_v2")
+get_default_config_loader("dman_maker_v2", backend_api_client)
 
 inputs = user_inputs()
 with st.expander("Executor Distribution:", expanded=True):
     fig = create_executors_distribution_traces(inputs["buy_spreads"], inputs["sell_spreads"], inputs["buy_amounts_pct"],
                                                inputs["sell_amounts_pct"], inputs["total_amount_quote"])
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 dca_inputs = get_dca_distribution_inputs()
 
@@ -45,7 +45,7 @@ with c1:
 with c2:
     st.metric(label="DCA Amount", value=f"{dca_amount:.2f}")
 fig = create_dca_graph(dca_inputs, dca_amount)
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 
 # Combine inputs and dca_inputs into final config
 config = {**inputs, **dca_inputs}
@@ -59,10 +59,10 @@ if bt_results:
     c1, c2 = st.columns([0.9, 0.1])
     with c1:
         render_backtesting_metrics(bt_results["results"])
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with c2:
         render_accuracy_metrics(bt_results["results"])
         st.write("---")
         render_close_types(bt_results["results"])
 st.write("---")
-render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"])
+render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"], backend_api_client)

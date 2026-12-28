@@ -2,7 +2,7 @@ import plotly.graph_objects as go
 import streamlit as st
 import yaml
 
-from frontend.st_utils import get_backend_api_client, initialize_st_page
+from frontend.st_utils import get_backend_api_client, initialize_st_page, interface_text
 
 # Initialize the Streamlit page
 initialize_st_page(title="XEMM Multiple Levels", icon="⚡️")
@@ -98,8 +98,8 @@ buy_order_fig = create_order_graph('buy', buy_targets_amounts, min_profitability
 sell_order_fig = create_order_graph('sell', sell_targets_amounts, min_profitability, max_profitability)
 
 # Display the Plotly graphs in Streamlit
-st.plotly_chart(buy_order_fig, use_container_width=True)
-st.plotly_chart(sell_order_fig, use_container_width=True)
+st.plotly_chart(buy_order_fig, width="stretch")
+st.plotly_chart(sell_order_fig, width="stretch")
 
 # Display in Streamlit
 c1, c2, c3 = st.columns([2, 2, 1])
@@ -124,6 +124,7 @@ config = {
     "sell_levels_targets_amount": sell_targets_amounts
 }
 yaml_config = yaml.dump(config, default_flow_style=False)
+st.download_button(interface_text("Download YAML configuration", "Baixar configuração YAML"), yaml_config, file_name="xemm.yaml", mime="application/yaml")
 
 with c3:
     upload_config_to_backend = st.button("Upload Config to Hummingbot-API")

@@ -5,6 +5,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from CONFIG import AUTH_SYSTEM_ENABLED
 from frontend.st_utils import initialize_st_page
 
 initialize_st_page(
@@ -63,12 +64,15 @@ st.markdown("""
 # Hero Section
 st.markdown("""
 <div style="text-align: center; padding: 2rem 0;">
-    <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">🤖 Hummingbot Dashboard</h1>
+    <h1 style="font-size: 3rem; margin-bottom: 0.5rem;">Axodus Dashboard</h1>
     <p style="font-size: 1.2rem; color: #888; margin-bottom: 2rem;">
-        Your Command Center for Algorithmic Trading Excellence
+        Quantitative research at Axodus Labs · Hummingbot operations
     </p>
 </div>
 """, unsafe_allow_html=True)
+
+if not AUTH_SYSTEM_ENABLED or st.session_state.get("authentication_status") is True:
+    st.page_link("frontend/pages/quant_studio.py", label="Open Quant Lab Studio", icon=":material/science:")
 
 # Generate sample data for demonstration
 def generate_sample_data():
@@ -167,7 +171,7 @@ with col1:
         yaxis=dict(showgrid=True, gridcolor='rgba(255,255,255,0.1)')
     )
     
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
 with col2:
     st.markdown("### 🎯 Strategy Status")
@@ -263,19 +267,19 @@ st.info("ℹ️ **Note**: This is a mocked landing page. The Quick Actions butto
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    if st.button("🚀 Deploy Strategy", use_container_width=True, type="primary"):
+    if st.button("🚀 Deploy Strategy", width="stretch", type="primary"):
         st.error("🚫 Navigation unavailable - This is a mocked landing page for demonstration purposes.")
 
 with col2:
-    if st.button("📊 View Performance", use_container_width=True):
+    if st.button("📊 View Performance", width="stretch"):
         st.error("🚫 Navigation unavailable - This is a mocked landing page for demonstration purposes.")
 
 with col3:
-    if st.button("🔍 Backtesting", use_container_width=True):
+    if st.button("🔍 Backtesting", width="stretch"):
         st.error("🚫 Navigation unavailable - This is a mocked landing page for demonstration purposes.")
 
 with col4:
-    if st.button("🗃️ Archived Bots", use_container_width=True):
+    if st.button("🗃️ Archived Bots", width="stretch"):
         st.error("🚫 Navigation unavailable - This is a mocked landing page for demonstration purposes.")
 
 st.divider()

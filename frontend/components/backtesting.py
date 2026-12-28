@@ -4,6 +4,8 @@ import streamlit as st
 
 
 def backtesting_section(inputs, backend_api_client):
+    if backend_api_client is None:
+        return None
     st.write("### Backtesting")
     c1, c2, c3, c4, c5 = st.columns(5)
     default_end_time = datetime.now().date() - timedelta(days=1)

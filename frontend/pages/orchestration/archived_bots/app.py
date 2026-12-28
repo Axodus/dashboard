@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from frontend.st_utils import get_backend_api_client, initialize_st_page
+from frontend.st_utils import backend_fragment, get_backend_api_client, initialize_st_page
 
 # Enable nested async
 nest_asyncio.apply()
@@ -57,7 +57,6 @@ if "bot_runs" not in st.session_state:
     st.session_state.bot_runs = []
 
 # Get backend client
-backend_client = get_backend_api_client()
 
 
 # Helper functions
@@ -108,7 +107,7 @@ def safe_to_datetime(timestamps, default_unit='ms'):
 def load_databases():
     """Load available databases"""
     try:
-        databases = backend_client.archived_bots.list_databases()
+        databases = get_backend_api_client().archived_bots.list_databases()
         st.session_state.databases_list = databases
         return databases
     except Exception as e:
@@ -118,7 +117,7 @@ def load_databases():
 def load_database_status(db_path: str):
     """Load status for a specific database"""
     try:
-        status = backend_client.archived_bots.get_database_status(db_path)
+        status = get_backend_api_client().archived_bots.get_database_status(db_path)
         return status
     except Exception as e:
         return {"status": "error", "error": str(e)}
@@ -154,7 +153,7 @@ def get_healthy_databases():
 def load_database_summary(db_path: str):
     """Load database summary"""
     try:
-        summary = backend_client.archived_bots.get_database_summary(db_path)
+        summary = get_backend_api_client().archived_bots.get_database_summary(db_path)
         st.session_state.db_summary = summary
         return summary
     except Exception as e:
@@ -164,7 +163,7 @@ def load_database_summary(db_path: str):
 def load_database_performance(db_path: str):
     """Load database performance data"""
     try:
-        performance = backend_client.archived_bots.get_database_performance(db_path)
+        performance = get_backend_api_client().archived_bots.get_database_performance(db_path)
         st.session_state.db_performance = performance
         return performance
     except Exception as e:
@@ -174,7 +173,7 @@ def load_database_performance(db_path: str):
 def load_trades_data(db_path: str, limit: int = 100, offset: int = 0):
     """Load trades data with pagination"""
     try:
-        trades = backend_client.archived_bots.get_database_trades(db_path, limit, offset)
+        trades = get_backend_api_client().archived_bots.get_database_trades(db_path, limit, offset)
         st.session_state.trades_data = trades
         return trades
     except Exception as e:
@@ -184,7 +183,7 @@ def load_trades_data(db_path: str, limit: int = 100, offset: int = 0):
 def load_orders_data(db_path: str, limit: int = 100, offset: int = 0, status: str = None):
     """Load orders data with pagination"""
     try:
-        orders = backend_client.archived_bots.get_database_orders(db_path, limit, offset, status)
+        orders = get_backend_api_client().archived_bots.get_database_orders(db_path, limit, offset, status)
         st.session_state.orders_data = orders
         return orders
     except Exception as e:
@@ -194,7 +193,7 @@ def load_orders_data(db_path: str, limit: int = 100, offset: int = 0, status: st
 def load_positions_data(db_path: str, limit: int = 100, offset: int = 0):
     """Load positions data"""
     try:
-        positions = backend_client.archived_bots.get_database_positions(db_path, limit, offset)
+        positions = get_backend_api_client().archived_bots.get_database_positions(db_path, limit, offset)
         st.session_state.positions_data = positions
         return positions
     except Exception as e:
@@ -204,7 +203,7 @@ def load_positions_data(db_path: str, limit: int = 100, offset: int = 0):
 def load_executors_data(db_path: str):
     """Load executors data"""
     try:
-        executors = backend_client.archived_bots.get_database_executors(db_path)
+        executors = get_backend_api_client().archived_bots.get_database_executors(db_path)
         st.session_state.executors_data = executors
         return executors
     except Exception as e:
@@ -214,7 +213,7 @@ def load_executors_data(db_path: str):
 def load_controllers_data(db_path: str):
     """Load controllers data"""
     try:
-        controllers = backend_client.archived_bots.get_database_controllers(db_path)
+        controllers = get_backend_api_client().archived_bots.get_database_controllers(db_path)
         st.session_state.controllers_data = controllers
         return controllers
     except Exception as e:
@@ -224,7 +223,7 @@ def load_controllers_data(db_path: str):
 def get_trade_analysis(db_path: str):
     """Get trade analysis including exchanges and trading pairs"""
     try:
-        trades = backend_client.archived_bots.get_database_trades(db_path, limit=10000, offset=0)
+        trades = get_backend_api_client().archived_bots.get_database_trades(db_path, limit=10000, offset=0)
         if not trades or "trades" not in trades:
             return {"exchanges": [], "trading_pairs": [], "start_time": None, "end_time": None}
         
@@ -262,7 +261,7 @@ def get_trade_analysis(db_path: str):
 def load_bot_runs():
     """Load bot runs data"""
     try:
-        bot_runs = backend_client.bot_orchestration.get_bot_runs(limit=1000, offset=0)
+        bot_runs = get_backend_api_client().bot_orchestration.get_bot_runs(limit=1000, offset=0)
         if bot_runs and "data" in bot_runs:
             st.session_state.bot_runs = bot_runs["data"]
             return bot_runs["data"]
@@ -429,7 +428,7 @@ def get_historical_candles(connector_name: str, trading_pair: str, start_time: d
         extended_end = end_time + buffer_time
         
         # Call backend API to get historical candles using market_data service
-        candles = backend_client.market_data.get_historical_candles(
+        candles = get_backend_api_client().market_data.get_historical_candles(
             connector_name=connector_name,
             trading_pair=trading_pair,
             interval=interval,
@@ -833,7 +832,7 @@ if st.session_state.bot_runs:
     scatterplot_result = create_bot_runs_scatterplot(st.session_state.bot_runs, healthy_databases)
     if scatterplot_result:
         fig, runs_df = scatterplot_result
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         
         # Summary statistics
         col1, col2, col3, col4 = st.columns(4)
@@ -893,7 +892,7 @@ with col1:
         st.warning("No healthy databases found.")
 
 with col2:
-    if st.button("🔄 Refresh", use_container_width=True):
+    if st.button("🔄 Refresh", width="stretch"):
         with st.spinner("Refreshing..."):
             load_databases()
             load_all_databases_status()
@@ -901,7 +900,7 @@ with col2:
             st.rerun()
 
 with col3:
-    load_dashboard_btn = st.button("📊 Load Dashboard", use_container_width=True, type="primary", disabled=not st.session_state.selected_database)
+    load_dashboard_btn = st.button("📊 Load Dashboard", width="stretch", type="primary", disabled=not st.session_state.selected_database)
 
 # Main content - only show if database is selected
 if st.session_state.selected_database:
@@ -1028,7 +1027,7 @@ if st.session_state.selected_database:
                 )
                 
                 if dashboard:
-                    st.plotly_chart(dashboard, use_container_width=True)
+                    st.plotly_chart(dashboard, width="stretch")
                 else:
                     st.warning("Unable to create dashboard. Check data format.")
             else:
@@ -1043,6 +1042,7 @@ else:
 
 # Auto-refresh fragment for database list  
 @st.fragment(run_every=30)
+@backend_fragment
 def auto_refresh_databases():
     """Auto-refresh database list every 30 seconds"""
     try:
@@ -1074,7 +1074,7 @@ if st.session_state.selected_database:
         help="Choose the format for data export"
     )
     
-    if st.sidebar.button("📥 Export Current Data", use_container_width=True):
+    if st.sidebar.button("📥 Export Current Data", width="stretch"):
         try:
             # Implementation would depend on the specific data to export
             st.sidebar.success("Export functionality would be implemented here")

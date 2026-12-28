@@ -17,9 +17,9 @@ from frontend.visualization.utils import add_traces_to_fig
 
 # Initialize the Streamlit page
 initialize_st_page(title="MACD_BB V1", icon="📊", initial_sidebar_state="expanded")
-backend_api_client = get_backend_api_client()
+backend_api_client = get_backend_api_client(optional=True)
 
-get_default_config_loader("macd_bb_v1")
+get_default_config_loader("macd_bb_v1", backend_api_client)
 # User inputs
 inputs = user_inputs()
 st.session_state["default_config"].update(inputs)
@@ -27,6 +27,10 @@ st.session_state["default_config"].update(inputs)
 st.write("### Visualizing MACD Bollinger Trading Signals")
 days_to_visualize = st.number_input("Days to Visualize", min_value=1, max_value=365, value=7)
 # Load candle data
+if backend_api_client is None:
+    render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"], None)
+    st.stop()
+
 candles = get_candles(connector_name=inputs["candles_connector"], trading_pair=inputs["candles_trading_pair"],
                       interval=inputs["interval"], days=days_to_visualize)
 
@@ -46,7 +50,7 @@ add_traces_to_fig(fig, get_macd_traces(df=candles, macd_fast=inputs["macd_fast"]
 
 fig.update_layout(**theme.get_default_layout())
 # Use Streamlit's functionality to display the plot
-st.plotly_chart(fig, use_container_width=True)
+st.plotly_chart(fig, width="stretch")
 bt_results = backtesting_section(inputs, backend_api_client)
 if bt_results:
     fig = create_backtesting_figure(
@@ -56,10 +60,10 @@ if bt_results:
     c1, c2 = st.columns([0.9, 0.1])
     with c1:
         render_backtesting_metrics(bt_results["results"])
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
     with c2:
         render_accuracy_metrics(bt_results["results"])
         st.write("---")
         render_close_types(bt_results["results"])
 st.write("---")
-render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"])
+render_save_config(st.session_state["default_config"]["id"], st.session_state["default_config"], backend_api_client)

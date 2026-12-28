@@ -60,7 +60,7 @@ if get_data_button:
     )
     fig.update_xaxes(rangeslider_visible=False)
     fig.update_yaxes(title_text="Price")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     # Generating CSV and download button
     csv = candles_df.to_csv(index=False)

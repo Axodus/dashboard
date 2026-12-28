@@ -722,7 +722,7 @@ def render_positions_table(positions_data):
     # Display positions table with enhanced formatting
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "amount": st.column_config.NumberColumn(
@@ -763,7 +763,7 @@ def render_positions_table(positions_data):
                 st.caption(f"PnL: ${long_pnl:,.2f}")
                 st.dataframe(
                     long_positions,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                     column_config={
                         "amount": st.column_config.NumberColumn("Amount", format="%.6f"),
@@ -779,7 +779,7 @@ def render_positions_table(positions_data):
                 st.caption(f"PnL: ${short_pnl:,.2f}")
                 st.dataframe(
                     short_positions,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                     column_config={
                         "amount": st.column_config.NumberColumn("Amount", format="%.6f"),
@@ -846,7 +846,7 @@ def render_orders_table(orders_data):
         column_config=column_config,
         disabled=[col for col in df_with_cancel.columns if col != "cancel"],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         key="orders_editor"
     )
 
@@ -1102,7 +1102,7 @@ with market_data_col:
             st.session_state.auto_refresh_enabled = auto_refresh
 
             # Refresh button
-            if st.button("🔄 Refresh Now", use_container_width=True, type="primary"):
+            if st.button("🔄 Refresh Now", width="stretch", type="primary"):
                 st.session_state.last_refresh_time = time.time()
                 st.rerun()
     else:
@@ -1207,13 +1207,13 @@ def show_trading_data():
 
     # Display both charts
     with chart_col:
-        st.plotly_chart(candlestick_fig, use_container_width=True)
+        st.plotly_chart(candlestick_fig, width="stretch")
         # Show last update time
         current_time = datetime.datetime.now().strftime("%H:%M:%S")
         st.caption(f"🔄 Last updated: {current_time} (auto-refresh every 30s)")
 
     with orderbook_col:
-        st.plotly_chart(orderbook_fig, use_container_width=True)
+        st.plotly_chart(orderbook_fig, width="stretch")
 
     with trade_col:
         st.subheader("💸 Execute Trade")
@@ -1321,7 +1321,7 @@ def show_trading_data():
 
             # Submit button
             st.write("")
-            if st.button("🚀 Place Order", type="primary", use_container_width=True, key="place_order_btn"):
+            if st.button("🚀 Place Order", type="primary", width="stretch", key="place_order_btn"):
                 if amount > 0:
                     # Convert amount to base if needed
                     final_amount = amount
@@ -1390,7 +1390,7 @@ def render_order_history_table(order_history):
     st.subheader("📜 Order History")
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "price": st.column_config.NumberColumn(
@@ -1461,7 +1461,7 @@ def render_balances_table():
 
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "total": st.column_config.NumberColumn(

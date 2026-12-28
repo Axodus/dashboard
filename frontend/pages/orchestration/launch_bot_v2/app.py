@@ -259,7 +259,7 @@ with st.container(border=True):
             },
             disabled=[col for col in df.columns if col != "Select"],  # Only allow editing the Select column
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             key="controller_table"
         )
 
@@ -279,7 +279,7 @@ with st.container(border=True):
         col1, col2 = st.columns(2)
 
         with col1:
-            if st.button("🗑️ Delete Selected", type="secondary", use_container_width=True):
+            if st.button("🗑️ Delete Selected", type="secondary", width="stretch"):
                 if selected_controllers:
                     if delete_selected_configs(selected_controllers):
                         st.rerun()
@@ -288,7 +288,7 @@ with st.container(border=True):
 
         with col2:
             deploy_button_style = "primary" if selected_controllers else "secondary"
-            if st.button("🚀 Deploy Bot", type=deploy_button_style, use_container_width=True):
+            if st.button("🚀 Deploy Bot", type=deploy_button_style, width="stretch"):
                 if selected_controllers:
                     with st.spinner('🚀 Starting Bot... This process may take a few seconds'):
                         if launch_new_bot(bot_name, image_name, credentials, selected_controllers,

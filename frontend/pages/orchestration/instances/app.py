@@ -3,12 +3,11 @@ import time
 import pandas as pd
 import streamlit as st
 
-from frontend.st_utils import get_backend_api_client, initialize_st_page
+from frontend.st_utils import backend_fragment, get_backend_api_client, initialize_st_page
 
 initialize_st_page(icon="🦅", show_readme=False)
 
 # Initialize backend client
-backend_api_client = get_backend_api_client()
 
 # Initialize session state for auto-refresh
 if "auto_refresh_enabled" not in st.session_state:
@@ -21,7 +20,7 @@ REFRESH_INTERVAL = 10  # seconds
 def stop_bot(bot_name):
     """Stop a running bot."""
     try:
-        backend_api_client.bot_orchestration.stop_and_archive_bot(bot_name)
+        get_backend_api_client().bot_orchestration.stop_and_archive_bot(bot_name)
         st.success(f"Bot {bot_name} stopped and archived successfully")
         time.sleep(2)  # Give time for the backend to process
     except Exception as e:
@@ -31,8 +30,8 @@ def stop_bot(bot_name):
 def archive_bot(bot_name):
     """Archive a stopped bot."""
     try:
-        backend_api_client.docker.stop_container(bot_name)
-        backend_api_client.docker.remove_container(bot_name)
+        get_backend_api_client().docker.stop_container(bot_name)
+        get_backend_api_client().docker.remove_container(bot_name)
         st.success(f"Bot {bot_name} archived successfully")
         time.sleep(1)
     except Exception as e:
@@ -44,7 +43,7 @@ def stop_controllers(bot_name, controllers):
     success_count = 0
     for controller in controllers:
         try:
-            backend_api_client.controllers.update_bot_controller_config(
+            get_backend_api_client().controllers.update_bot_controller_config(
                 bot_name,
                 controller,
                 {"manual_kill_switch": True}
@@ -66,7 +65,7 @@ def start_controllers(bot_name, controllers):
     success_count = 0
     for controller in controllers:
         try:
-            backend_api_client.controllers.update_bot_controller_config(
+            get_backend_api_client().controllers.update_bot_controller_config(
                 bot_name,
                 controller,
                 {"manual_kill_switch": False}
@@ -87,7 +86,7 @@ def render_bot_card(bot_name):
     """Render a bot performance card using native Streamlit components."""
     try:
         # Get bot status first
-        bot_status = backend_api_client.bot_orchestration.get_bot_status(bot_name)
+        bot_status = get_backend_api_client().bot_orchestration.get_bot_status(bot_name)
 
         # Only try to get controller configs if bot exists and is running
         controller_configs = []
@@ -96,7 +95,7 @@ def render_bot_card(bot_name):
             is_running = bot_data.get("status") == "running"
             if is_running:
                 try:
-                    controller_configs = backend_api_client.controllers.get_bot_controller_configs(bot_name)
+                    controller_configs = get_backend_api_client().controllers.get_bot_controller_configs(bot_name)
                     controller_configs = controller_configs if controller_configs else []
                 except Exception as e:
                     # If controller configs fail, continue without them
@@ -128,10 +127,10 @@ def render_bot_card(bot_name):
 
                 with col3:
                     if is_running:
-                        if st.button("⏹️ Stop", key=f"stop_{bot_name}", use_container_width=True):
+                        if st.button("⏹️ Stop", key=f"stop_{bot_name}", width="stretch"):
                             stop_bot(bot_name)
                     else:
-                        if st.button("📦 Archive", key=f"archive_{bot_name}", use_container_width=True):
+                        if st.button("📦 Archive", key=f"archive_{bot_name}", width="stretch"):
                             archive_bot(bot_name)
 
                 if is_running:
@@ -231,7 +230,7 @@ def render_bot_card(bot_name):
                             },
                             disabled=[col for col in active_df.columns if col != "Select"],
                             hide_index=True,
-                            use_container_width=True,
+                            width="stretch",
                             key=f"active_table_{bot_name}"
                         )
 
@@ -266,7 +265,7 @@ def render_bot_card(bot_name):
                             },
                             disabled=[col for col in stopped_df.columns if col != "Select"],
                             hide_index=True,
-                            use_container_width=True,
+                            width="stretch",
                             key=f"stopped_table_{bot_name}"
                         )
 
@@ -288,7 +287,7 @@ def render_bot_card(bot_name):
                     if error_controllers:
                         st.error("💀 **Controllers with Errors:** Controllers that encountered errors")
                         error_df = pd.DataFrame(error_controllers)
-                        st.dataframe(error_df, use_container_width=True, hide_index=True)
+                        st.dataframe(error_df, width="stretch", hide_index=True)
 
                 # Logs sections (available for both running and stopped bots)
                 with st.expander("📋 Error Logs"):
@@ -328,11 +327,11 @@ status_placeholder = col1.empty()
 
 with col2:
     if st.button("▶️ Start Auto-refresh" if not st.session_state.auto_refresh_enabled else "⏸️ Stop Auto-refresh",
-                 use_container_width=True):
+                 width="stretch"):
         st.session_state.auto_refresh_enabled = not st.session_state.auto_refresh_enabled
 
 with col3:
-    if st.button("🔄 Refresh Now", use_container_width=True):
+    if st.button("🔄 Refresh Now", width="stretch"):
         # Re-enable auto-refresh if it was temporarily disabled
         if not st.session_state.auto_refresh_enabled:
             st.session_state.auto_refresh_enabled = True
@@ -340,10 +339,11 @@ with col3:
 
 
 @st.fragment(run_every=REFRESH_INTERVAL if st.session_state.auto_refresh_enabled else None)
+@backend_fragment
 def show_bot_instances():
     """Fragment to display bot instances with auto-refresh."""
     try:
-        active_bots_response = backend_api_client.bot_orchestration.get_active_bots_status()
+        active_bots_response = get_backend_api_client().bot_orchestration.get_active_bots_status()
 
         if active_bots_response.get("status") == "success":
             active_bots = active_bots_response.get("data", {})
@@ -352,7 +352,7 @@ def show_bot_instances():
             truly_active_bots = {}
             for bot_name, bot_info in active_bots.items():
                 try:
-                    bot_status = backend_api_client.bot_orchestration.get_bot_status(bot_name)
+                    bot_status = get_backend_api_client().bot_orchestration.get_bot_status(bot_name)
                     if bot_status.get("status") == "success":
                         bot_data = bot_status.get("data", {})
                         if bot_data.get("status") in ["running", "stopped"]:

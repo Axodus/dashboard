@@ -2,12 +2,15 @@ import streamlit as st
 
 
 def main_page():
-    return [st.Page("frontend/pages/landing.py", title="Hummingbot Dashboard", icon="📊", url_path="landing")]
+    return [st.Page("frontend/pages/landing.py", title="Axodus Dashboard", icon="📊", url_path="landing")]
 
 
-def public_pages():
+def public_pages(*, include_research=False):
+    generator = "Gerador de Configurações" if include_research else "Config Generator"
     return {
-        "Config Generator": [
+        generator: [
+            *([st.Page("frontend/pages/config/microtrend/app.py", title="MicroTrend v3",
+                       icon=":material/science:", url_path="microtrend")] if include_research else []),
             st.Page("frontend/pages/config/grid_strike/app.py", title="Grid Strike", icon="🎳", url_path="grid_strike"),
             st.Page("frontend/pages/config/pmm_simple/app.py", title="PMM Simple", icon="👨‍🏫", url_path="pmm_simple"),
             st.Page("frontend/pages/config/pmm_dynamic/app.py", title="PMM Dynamic", icon="👩‍🏫", url_path="pmm_dynamic"),
@@ -28,6 +31,9 @@ def public_pages():
 
 def private_pages():
     return {
+        "Axodus": [
+            st.Page("frontend/pages/quant_studio.py", title="Quant Lab Studio", icon=":material/science:", url_path="quant_studio"),
+        ],
         "Bot Orchestration": [
             st.Page("frontend/pages/orchestration/instances/app.py", title="Instances", icon="🦅", url_path="instances"),
             st.Page("frontend/pages/orchestration/launch_bot_v2/app.py", title="Deploy V2", icon="🚀", url_path="launch_bot_v2"),
