@@ -45,7 +45,10 @@ OBJECTIVES = {
     "SHARPE": "Índice de Sharpe", "RETURN_OVER_DRAWDOWN": "Retorno sobre a queda máxima",
 }
 ERRORS = {
-    "validation cannot be recycled": "Já existe uma reserva para esta janela de validação. Consulte o estudo original ou escolha outra janela autorizada.",
+    "validation cannot be recycled": (
+        "Já existe uma reserva para esta janela de validação. "
+        "Consulte o estudo original ou escolha outra janela autorizada."
+    ),
     "reserved validation": "Uma janela reservada para validação não pode ser usada para busca.",
     "observed validation": "Uma janela já usada para validação não pode ser usada para busca.",
     "insufficient MicroTrend": "A janela não tem o aquecimento ou as evidências JEV exigidas pelo MicroTrend.",
@@ -163,13 +166,18 @@ def configure(strategy, datasets):
         capital = c1.text_input("Capital inicial simulado", value=preset.get("initial_capital", "1000"))
         notional = c2.text_input("Quantidade / valor nominal simulado", value=preset.get("notional", "1"))
         slippage = c3.text_input("Deslizamento de preço (pontos-base)", value=preset.get("slippage_bps", "1"))
-        st.caption("O motor aplica 5 pontos-base de taxa por execução que consome liquidez. A execução ocorre no próximo fechamento.")
+        st.caption(
+            "O motor aplica 5 pontos-base de taxa por execução que consome liquidez. "
+            "A execução ocorre no próximo fechamento."
+        )
     with st.expander("Simulação" if manual else "Otimização e seleção", expanded=True):
         minimum = next((c["minimum"] for c in preset.get("constraints", []) if c["metric"] == "trade_count"), "1")
         c1, c2, c3 = st.columns(3)
         n_trials = 1 if manual else c1.number_input("Tentativas", 1, 200, preset.get("n_trials", 20))
-        sampler = "GRID" if manual else c2.selectbox("Método de amostragem", ["GRID", "TPE", "RANDOM"],
-                                                          format_func={"GRID": "Grade", "TPE": "TPE", "RANDOM": "Aleatório"}.get)
+        sampler = "GRID" if manual else c2.selectbox(
+            "Método de amostragem", ["GRID", "TPE", "RANDOM"],
+            format_func={"GRID": "Grade", "TPE": "TPE", "RANDOM": "Aleatório"}.get,
+        )
         seed = c3.number_input("Semente aleatória", min_value=0, value=preset.get("seed", 42))
         if manual:
             objective, direction, minimum = "NET_PNL", "MAXIMIZE", ""
@@ -229,8 +237,10 @@ def show_trial(selection):
         with st.expander("Validação" if outcome.get("role") == "VALIDATION" else "Busca", expanded=True):
             metrics = outcome["trial"]["metrics"]
             columns = st.columns(4)
-            for col, label, key in zip(columns, ["Operações encerradas", "Resultado líquido", "Taxas", "Queda máxima (pontos-base)"],
-                                       ["trade_count", "net_pnl", "fees", "max_drawdown_bps"]):
+            for col, label, key in zip(
+                columns, ["Operações encerradas", "Resultado líquido", "Taxas", "Queda máxima (pontos-base)"],
+                ["trade_count", "net_pnl", "fees", "max_drawdown_bps"],
+            ):
                 col.metric(label, str(metrics[key]) if metrics.get(key) is not None else "Indisponível")
             simulation = outcome["simulation"]
             candles = pd.DataFrame(outcome["candles"])
@@ -241,7 +251,8 @@ def show_trial(selection):
                 for side, symbol in [("BUY", "triangle-up"), ("SELL", "triangle-down")]:
                     fills = [fill for fill in simulation["fills"] if fill["side"] == side]
                     chart.add_scatter(x=[f["eventTime"] for f in fills], y=[float(f["price"]) for f in fills],
-                                      mode="markers", marker=dict(symbol=symbol, size=9), name="Compra" if side == "BUY" else "Venda")
+                                      mode="markers", marker=dict(symbol=symbol, size=9),
+                                      name="Compra" if side == "BUY" else "Venda")
                 chart.update_layout(xaxis_title="Horário UTC", yaxis_title="Preço")
                 st.plotly_chart(chart, width="stretch", config={"displayModeBar": False})
             equity = pd.DataFrame(simulation["equitySeries"])
@@ -284,10 +295,15 @@ def inspect():
     ids = list(reversed(records))
     current = st.session_state.get("microtrend_experiment")
     identity = st.selectbox("Experimento", ids, index=ids.index(current) if current in ids else 0,
-                            format_func=lambda key: f'{records[key]["name"]} · {ORIGINS.get(records[key]["origin"], "Origem desconhecida")} · {key[:8]}')
+                            format_func=lambda key: (
+                                f'{records[key]["name"]} · '
+                                f'{ORIGINS.get(records[key]["origin"], "Origem desconhecida")} · {key[:8]}'
+                            ))
     result = research("get_study_status", id=identity)
     state = result["experiment"]
-    st.write(f'{STATES.get(state["status"], "Estado desconhecido")} · {ORIGINS.get(state["origin"], "Origem desconhecida")} · {identity}')
+    status = STATES.get(state["status"], "Estado desconhecido")
+    origin = ORIGINS.get(state["origin"], "Origem desconhecida")
+    st.write(f"{status} · {origin} · {identity}")
     if state.get("error"):
         st.error(engine_error(state["error"]))
     if state["kind"] == "BACKTEST":
@@ -305,7 +321,8 @@ def inspect():
                   for r in trials],
                  hide_index=True, width="stretch")
     number = research("dashboard_study", id=identity)["number"]
-    st.link_button("Abrir estudo e tentativas no Optuna", f'{loopback_url("AXODUS_OPTUNA_PORT", 8080)}/dashboard/studies/{int(number)}')
+    optuna = loopback_url("AXODUS_OPTUNA_PORT", 8080)
+    st.link_button("Abrir estudo e tentativas no Optuna", f"{optuna}/dashboard/studies/{int(number)}")
     selected = st.selectbox("Inspecionar tentativa", [None, *(r["number"] for r in trials)],
                             format_func=lambda n: "Selecione uma tentativa" if n is None else str(n))
     if selected is not None:

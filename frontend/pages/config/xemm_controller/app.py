@@ -124,7 +124,10 @@ config = {
     "sell_levels_targets_amount": sell_targets_amounts
 }
 yaml_config = yaml.dump(config, default_flow_style=False)
-st.download_button(interface_text("Download YAML configuration", "Baixar configuração YAML"), yaml_config, file_name="xemm.yaml", mime="application/yaml")
+st.download_button(
+    interface_text("Download YAML configuration", "Baixar configuração YAML"),
+    yaml_config, file_name="xemm.yaml", mime="application/yaml",
+)
 
 with c3:
     upload_config_to_backend = st.button("Upload Config to Hummingbot-API")

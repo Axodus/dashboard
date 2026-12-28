@@ -174,7 +174,7 @@ def portfolio_overview():
     # Get portfolio state and summary
     try:
         portfolio_state = get_backend_api_client().portfolio.get_state(account_names=selected_accounts)
-        portfolio_summary = get_backend_api_client().portfolio.get_portfolio_summary()
+        get_backend_api_client().portfolio.get_portfolio_summary()
     except Exception as e:
         st.error(f"Failed to fetch portfolio data: {e}")
         return

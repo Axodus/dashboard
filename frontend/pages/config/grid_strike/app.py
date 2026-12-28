@@ -82,13 +82,17 @@ backend_api_client = get_backend_api_client(optional=True)
 get_default_config_loader("grid_strike", backend_api_client)
 # User inputs
 if backend_api_client is None:
-    st.info(interface_text("The initial prices are examples. Check them before using this configuration.", "Os preços iniciais são exemplos. Confira os valores antes de usar esta configuração."))
+    st.info(interface_text(
+        "The initial prices are examples. Check them before using this configuration.",
+        "Os preços iniciais são exemplos. Confira os valores antes de usar esta configuração.",
+    ))
 inputs = user_inputs(offline=backend_api_client is None)
 st.session_state["default_config"].update(inputs)
 
 # Load candle data
 if backend_api_client is None:
-    render_save_config(st.session_state["default_config"]["id"], prepare_config_for_save(st.session_state["default_config"]), None)
+    config = st.session_state["default_config"]
+    render_save_config(config["id"], prepare_config_for_save(config), None)
     st.stop()
 
 candles = get_candles(

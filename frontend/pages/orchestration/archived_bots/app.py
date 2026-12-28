@@ -900,7 +900,10 @@ with col2:
             st.rerun()
 
 with col3:
-    load_dashboard_btn = st.button("📊 Load Dashboard", width="stretch", type="primary", disabled=not st.session_state.selected_database)
+    load_dashboard_btn = st.button(
+        "📊 Load Dashboard", width="stretch", type="primary",
+        disabled=not st.session_state.selected_database,
+    )
 
 # Main content - only show if database is selected
 if st.session_state.selected_database:

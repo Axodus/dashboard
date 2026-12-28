@@ -32,7 +32,8 @@ def public_pages(*, include_research=False):
 def private_pages():
     return {
         "Axodus": [
-            st.Page("frontend/pages/quant_studio.py", title="Quant Lab Studio", icon=":material/science:", url_path="quant_studio"),
+            st.Page("frontend/pages/quant_studio.py", title="Quant Lab Studio",
+                    icon=":material/science:", url_path="quant_studio"),
         ],
         "Bot Orchestration": [
             st.Page("frontend/pages/orchestration/instances/app.py", title="Instances", icon="🦅", url_path="instances"),

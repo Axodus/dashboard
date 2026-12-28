@@ -6,11 +6,15 @@ from frontend.st_utils import interface_text
 
 nest_asyncio.apply()
 
+
 def render_save_config(config_base_default: str, config_data: dict, backend_api_client):
     if backend_api_client is None:
         st.download_button(interface_text("Download YAML configuration", "Baixar configuração YAML"), yaml.safe_dump(config_data),
                            file_name="controller.yaml", mime="application/yaml")
-        st.caption(interface_text("Hummingbot backtesting and configuration uploads require the API.", "O teste histórico do Hummingbot e o envio de configurações exigem a API."))
+        st.caption(interface_text(
+            "Hummingbot backtesting and configuration uploads require the API.",
+            "O teste histórico do Hummingbot e o envio de configurações exigem a API.",
+        ))
         return
     st.write("### Upload Config to Hummingbot-API")
     try:

@@ -89,7 +89,9 @@ def accounts_section():
         st.header("Delete Credential")
         delete_account_cred_name = st.selectbox("Select the credentials account",
                                                 options=accounts if accounts else ["No accounts available"], )
-        credentials_data = get_backend_api_client().accounts.list_account_credentials(delete_account_cred_name) if accounts else []
+        credentials_data = (
+            get_backend_api_client().accounts.list_account_credentials(delete_account_cred_name) if accounts else []
+        )
         # Handle different possible return formats
         if isinstance(credentials_data, list):
             # If it's a list of strings in format "connector.key"

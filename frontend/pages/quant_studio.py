@@ -51,7 +51,8 @@ def main():
         st.button("Atualizar registro" if dev else "Refresh registry")
     st.info("Para comparar outro estudo sobre os mesmos dados, use somente a janela de busca. "
             "Para consultar a janela de validação reservada, abra o estudo original e reproduza a tentativa."
-            if dev else "Use the search window for a second study. Replay the original trial to inspect reserved validation data.")
+            if dev else "Use the search window for a second study. "
+                        "Replay the original trial to inspect reserved validation data.")
     st.link_button("Abrir Studio em outra aba" if dev else "Open Studio in a new tab", STUDIO)
     st.iframe(STUDIO, height=1250)
 
